@@ -1,0 +1,36 @@
+{
+  "id": "galder-tower-casting",
+  "title": "Summonable Tower",
+  "description": "Build a playable, multi-level tower with furnished floorplans, ladders and a roof. GMs can summon one manually or let regular D&D 5e players place it after casting an authorized spell.",
+  "version": "1.2.0",
+  "compatibility": {
+    "minimum": "14.371",
+    "verified": "14.371",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.3",
+          "verified": "6.0.3"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/casting.mjs"
+  ],
+  "authors": [
+    {
+      "name": "RollSight"
+    }
+  ],
+  "url": "https://github.com/RollSight/summonable-tower",
+  "manifest": "https://github.com/RollSight/summonable-tower/releases/latest/download/module.json",
+  "download": "https://github.com/RollSight/summonable-tower/releases/download/v1.2.0/galder-tower-casting.zip",
+  "bugs": "https://github.com/RollSight/summonable-tower/issues",
+  "changelog": "https://github.com/RollSight/summonable-tower/releases"
+}
