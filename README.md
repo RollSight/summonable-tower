@@ -19,7 +19,7 @@ Install and enable **Summonable Tower** in the world. The package is for Foundry
 - **Climbing.** Move an owned token onto the spiral stairs and click the floor arrows. Players can climb an existing tower while the GM is offline.
 - **Dimensions and artwork.** Set width and depth independently in the module settings. The default is 10 × 10 feet, with separately furnished artwork for 15 × 15 feet. Other dimensions scale one of those sets and must fit whole grid squares. Use **Manage Floorplans** to add your own room, override a named layout, or replace the roof. A custom plan can have separate artwork for the ground-floor entrance.
 
-Remove and resummon a tower to replace its wall-side ladder with spiral stairs.
+Existing towers pick up updated floorplans when clients reload. Remove and resummon a tower to replace its wall-side ladder with spiral stairs.
 
 The bundled floor art uses original AI-generated textures and overhead furnishings composed into layout-specific maps. The module is independently distributed. Its assets are included in the install package.
 
