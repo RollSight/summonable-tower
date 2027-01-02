@@ -1,6 +1,6 @@
 # Summonable Tower
 
-Place a furnished, multistory tower on a square-grid Foundry VTT scene. Choose two to eight interior floors and a roof. Players climb the ladder from the southeast square. Each interior layout uses the same artwork at every level, with a north-center threshold. Foundry places the operable door on the ground floor.
+Place a furnished, multistory tower on a square-grid Foundry VTT scene. Choose two to eight interior floors and a roof. Players climb the ladder from the southeast square. Each room image shows the floor and furniture. Foundry supplies the native walls, windows, and centered north door.
 
 ## Install
 
