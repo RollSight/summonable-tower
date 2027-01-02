@@ -42,7 +42,7 @@ function towerOptions(scene, {width = DEFAULT_FEET, depth = DEFAULT_FEET, floorp
     return [label, {src: `${path}.webp`, entry: label === "Roof" ? "" : `${path}-entry.webp`}];
   }));
   for (const {name, src, entry} of floorplans.items ?? []) catalog.set(name, {src, entry});
-  return {footprint, catalog, stairsRoot: bundledRoot + "stairs/"};
+  return {footprint, catalog, ladderRoot: bundledRoot + "ladders/"};
 }
 
 function worldTowerOptions(scene) {
@@ -70,7 +70,7 @@ const config = doc => flag(doc, CONFIG_FLAG);
 const Dialog = foundry.applications.api.DialogV2;
 
 async function runMacro() {
-  if (!game.user.isGM) return ui.notifications.warn("A GM can summon or remove the tower. Players use the spiral stairs on the map.");
+  if (!game.user.isGM) return ui.notifications.warn("A GM can summon or remove the tower. Players use the ladder on the map.");
   if (game.release.generation !== 14 || game.release.build < 371) {
     return ui.notifications.error("This macro requires Foundry V14 build 371 or later in V14.");
   }
@@ -319,7 +319,7 @@ function requireActiveGM() {
   }
 }
 
-async function summon(scene, ground, settings, {x, y}, {footprint, catalog, stairsRoot} = towerOptions(scene)) {
+async function summon(scene, ground, settings, {x, y}, {footprint, catalog, ladderRoot} = towerOptions(scene)) {
   requireActiveGM();
   if (!groundContainsZero(ground) || ground.parent !== scene || !validOrigin(scene, {x, y}, footprint) || !validLayout(settings, catalog)) {
     throw userError("Summonable Tower needs a valid layout and a ground-floor footprint on the scene grid.");
@@ -361,19 +361,19 @@ async function summon(scene, ground, settings, {x, y}, {footprint, catalog, stai
         flags: tags(id, i + 1, {galderTowerTile_mod: true})
       };
     });
-    const stairsSize = Math.round(grid * 0.90);
-    const stairsInset = Math.floor((grid + stairsSize) / 2);
-    const stairsTiles = byFloor.map((level, i) => {
+    const ladderSize = Math.round(grid * 0.72);
+    const ladderInset = Math.floor((grid + ladderSize) / 2);
+    const ladderTiles = byFloor.map((level, i) => {
       const art = i === 0 ? "ascent" : i === byFloor.length - 1 ? "roof" : "landing";
       return {
-        x: x + width - stairsInset, y: y + height - stairsInset,
-        width: stairsSize, height: stairsSize, sort: 1, elevation: i * 10,
+        x: x + width - ladderInset, y: y + height - ladderSize,
+        width: ladderSize, height: ladderSize, sort: 1, elevation: i * 10,
         levels: [level.id], locked: true,
-        texture: {src: stairsRoot + art + ".webp", anchorX: 0, anchorY: 0, fit: "fill"},
-        flags: tags(id, i + 1, {galderTowerStair_mod: true})
+        texture: {src: ladderRoot + art + ".webp", anchorX: 0, anchorY: 0, fit: "fill"},
+        flags: tags(id, i + 1, {galderTowerLadder_mod: true})
       };
     });
-    await scene.createEmbeddedDocuments("Tile", [...floorTiles, ...stairsTiles]);
+    await scene.createEmbeddedDocuments("Tile", [...floorTiles, ...ladderTiles]);
     if (walls) {
       const payload = byFloor.slice(0, count)
         .flatMap((level, i) => perimeterWalls(scene, level, i + 1, {x, y}, id, footprint));
@@ -381,7 +381,7 @@ async function summon(scene, ground, settings, {x, y}, {footprint, catalog, stai
     }
 
     const [region] = await scene.createEmbeddedDocuments("Region", [{
-      name: "Summonable Tower · Spiral stairs",
+      name: "Summonable Tower · Ladder",
       levels: byFloor.map(level => level.id),
       shapes: [{type: "rectangle", x, y, width, height}],
       flags: tags(id, 0)
@@ -389,10 +389,10 @@ async function summon(scene, ground, settings, {x, y}, {footprint, catalog, stai
     const {BEHAVIOR_VIEWED, BEHAVIOR_UNVIEWED} = CONST.REGION_EVENTS;
     await region.createEmbeddedDocuments("RegionBehavior", [{
       type: "executeScript",
-      name: "Summonable Tower · Local stair controls",
+      name: "Summonable Tower · Local ladder controls",
       system: {
         events: [BEHAVIOR_VIEWED, BEHAVIOR_UNVIEWED],
-        source: `(${stairClient.toString()})(scene, region, behavior, event);`
+        source: `(${ladderClient.toString()})(scene, region, behavior, event);`
       }
     }]);
     await scene.update({[`flags.world.${CONFIG_FLAG}.state`]: "ready"});
@@ -485,7 +485,7 @@ async function despawn(scene) {
 
 // This function is saved as the scene's GM-authored Execute Script region behavior.
 // It runs on each viewing client and must remain self-contained.
-function stairClient(scene, region, behavior, event) {
+function ladderClient(scene, region, behavior, event) {
   const cache = globalThis[Symbol.for("world.galderTowerV14.clients")] ??= new Map();
   const moves = globalThis[Symbol.for("world.galderTowerV14.moves")] ??= new Set();
   const key = region.uuid;
@@ -497,7 +497,7 @@ function stairClient(scene, region, behavior, event) {
 
   const panel = document.createElement("div");
   panel.setAttribute("role", "group");
-  panel.setAttribute("aria-label", "Summonable Tower stairs");
+  panel.setAttribute("aria-label", "Summonable Tower ladder");
   panel.hidden = true;
   Object.assign(panel.style, {position: "fixed", inset: "0", pointerEvents: "none", zIndex: "5"});
   const buttons = [];
@@ -650,22 +650,22 @@ function stairClient(scene, region, behavior, event) {
         constrainOptions: {ignoreWalls: true, ignoreCost: true}
       });
       if (!arrived || token.level !== target.id || token.elevation !== elevation || token.x !== x || token.y !== y) {
-        throw new Error("Foundry did not complete the stair climb.");
+        throw new Error("Foundry did not complete the ladder climb.");
       }
       if (canvas.scene === scene && !canvas.loading && canvas.level?.id === source) {
         await scene.view({level: target.id, controlledTokens: [token.id]});
       }
     } catch (error) {
-      console.error("Summonable Tower stairs:", error);
+      console.error("Summonable Tower ladder:", error);
       ui.notifications.error(error.message);
     } finally {
       moves.delete(token.uuid);
       // A level switch may already have installed a fresh panel.
-      Hooks.callAll("galderTowerStairsSettled", scene);
+      Hooks.callAll("galderTowerLadderSettled", scene);
     }
   }
 
-  refs.push(["galderTowerStairsSettled", Hooks.on("galderTowerStairsSettled", schedule)]);
+  refs.push(["galderTowerLadderSettled", Hooks.on("galderTowerLadderSettled", schedule)]);
 }
 
-export { MODULE_ID, DEFAULT_FEET, IMAGES, metricGrid, worldTowerOptions, chooseOrigin, configure, stairClient, groundContainsZero, perimeterWalls, runMacro, summon, towerPresent, validLayout, validOrigin };
+export { MODULE_ID, DEFAULT_FEET, IMAGES, metricGrid, worldTowerOptions, chooseOrigin, configure, ladderClient, groundContainsZero, perimeterWalls, runMacro, summon, towerPresent, validLayout, validOrigin };
