@@ -38,8 +38,7 @@ function towerOptions(scene, {width = DEFAULT_FEET, depth = DEFAULT_FEET, floorp
   const legacyRoot = assetBase.trim().replace(/\/+$/, "");
   const catalog = new Map(Object.entries(IMAGES).map(([label, [asset, legacy]]) => {
     if (legacyRoot) return [label, {src: legacyRoot + "/" + legacy}];
-    const path = `${bundledRoot}${profile}/${asset}`;
-    return [label, {src: `${path}.webp`, entry: label === "Roof" ? "" : `${path}-entry.webp`}];
+    return [label, {src: `${bundledRoot}${profile}/${asset}.webp`}];
   }));
   for (const {name, src, entry} of floorplans.items ?? []) catalog.set(name, {src, entry});
   return {footprint, catalog, ladderRoot: bundledRoot + "ladders/"};
@@ -282,13 +281,13 @@ function perimeterWalls(scene, level, floor, {x, y}, id, {width, height, columns
     {x, y: y + height, dx: 0, dy: -1, size: height}
   ];
 
+  const compact = Math.min(columns, rows) <= 2;
   return sides.flatMap((side, index) => {
     const northDoor = index === 0 && floor === 1;
-    const compactDoor = northDoor && Math.min(columns, rows) <= 2;
-    const first = compactDoor ? [0.05, 0.16] : [1 / 12, 1 / 4];
+    const first = index === 0 && compact ? [0.05, 0.16] : [1 / 12, 1 / 4];
     const openings = [{span: first, properties: window}];
     if (northDoor) {
-      const span = compactDoor ? [0.2, 0.8] : [1 / 3, 2 / 3];
+      const span = compact ? [0.2, 0.8] : [1 / 3, 2 / 3];
       openings.push({span, properties: {door: CONST.WALL_DOOR_TYPES.DOOR}});
     }
     openings.push({span: [1 - first[1], 1 - first[0]], properties: window});
